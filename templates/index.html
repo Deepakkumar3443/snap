@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SnapSort - Smart File Organizer</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: Arial, sans-serif; color: #172033;
+      background: linear-gradient(135deg, #eef4ff, #f8faff);
+    }
+    .container { max-width: 920px; margin: 45px auto; padding: 20px; }
+    header { text-align: center; margin-bottom: 28px; }
+    h1 { margin-bottom: 8px; color: #2457d6; font-size: 38px; }
+    header p { color: #65718a; }
+    .panel {
+      background: white; padding: 28px; border-radius: 18px;
+      box-shadow: 0 12px 35px rgba(30, 55, 100, .09);
+    }
+    .drop-area {
+      border: 2px dashed #9bb5f4; border-radius: 14px; padding: 34px 18px;
+      text-align: center; background: #f8faff;
+    }
+    .drop-area strong { display: block; font-size: 18px; margin-bottom: 9px; }
+    input[type=file] { margin: 16px auto; max-width: 100%; }
+    button, .download {
+      display: inline-block; border: 0; border-radius: 9px; padding: 13px 22px;
+      background: #2457d6; color: white; font-weight: bold; cursor: pointer;
+      text-decoration: none; font-size: 15px;
+    }
+    button:hover, .download:hover { background: #1744b6; }
+    .center { text-align: center; margin-top: 18px; }
+    .error { color: #b42318; background: #fff1f0; padding: 12px; border-radius: 8px; }
+    .results { margin-top: 28px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .category {
+      border: 1px solid #e5eaf3; border-radius: 12px; padding: 16px;
+      background: #fcfdff; overflow-wrap: anywhere;
+    }
+    .category h3 { margin: 0 0 10px; color: #2457d6; }
+    .category ul { margin: 0; padding-left: 19px; color: #536078; }
+    .muted { color: #718096; }
+    footer { text-align: center; color: #8993a6; font-size: 13px; margin: 22px; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>📁 SnapSort</h1>
+      <p>Smart File Organizer — upload, sort, preview and download.</p>
+    </header>
+
+    <section class="panel">
+      <form action="/organize" method="POST" enctype="multipart/form-data">
+        <div class="drop-area">
+          <strong>Select multiple files to organize</strong>
+          <span class="muted">SnapSort sorts files by their extensions.</span><br>
+          <input type="file" name="files" id="files" multiple required>
+          <div id="file-count" class="muted">No files selected</div>
+        </div>
+        <div class="center"><button type="submit">Organize Files</button></div>
+      </form>
+
+      {% if error %}
+        <p class="error">{{ error }}</p>
+      {% endif %}
+
+      {% if results is not none %}
+        <div class="results">
+          <h2>Organization preview</h2>
+          <p class="muted">{{ total }} file(s) organized into these folders.</p>
+          <div class="grid">
+            {% for category, files in results.items() %}
+              {% if files %}
+                <div class="category">
+                  <h3>{{ category }} ({{ files|length }})</h3>
+                  <ul>
+                    {% for filename in files %}
+                      <li>{{ filename }}</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+          {% if total > 0 %}
+            <div class="center">
+              <a class="download" href="{{ url_for('download_zip', job_id=job_id) }}">
+                Download Organized ZIP
+              </a>
+            </div>
+          {% else %}
+            <p>No valid filenames were found. Please try again.</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </section>
+    <footer>SnapSort MVP · Built with Python and Flask</footer>
+  </main>
+  <script>
+    const picker = document.getElementById("files");
+    picker.addEventListener("change", () => {
+      const count = picker.files.length;
+      document.getElementById("file-count").textContent =
+        count ? `${count} file(s) selected` : "No files selected";
+    });
+  </script>
+</body>
+</html>
